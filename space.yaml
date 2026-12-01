@@ -2,22 +2,50 @@
 # (docs/app-packages.md, spec 2). Change it here, then `space app build illustrate`.
 spec: 2
 name: illustrate
-version: 0.1.0
+version: 0.1.3
 title: Article Illustrations
-description: Paste an article and an agent plans and draws hand-drawn pictures for it, which you can redraw one by one.
+description: Paste an article and an agent plans and draws hand-drawn pictures for it, which you can redraw one by one. Built on the open-source skill Ian Xiaohei Illustrations by Ian (github.com/helloianneo/ian-xiaohei-illustrations, MIT).
 icon: icon.svg
+repo: https://github.com/ericz-lab/illustrate.git
 requires:
   spaceApi: 1
   bun: 1.3.0
+i18n:
+  zh:
+    title: 文章配图
+    description: 贴一篇文章，智能体规划在哪里配图、画出手绘风的配图，每张都能单独重画。基于开源 skill Ian Xiaohei Illustrations（作者 Ian，github.com/helloianneo/ian-xiaohei-illustrations，MIT）。
+    agents:
+      illustrator: { title: 配图画师, description: 用 ian-xiaohei-illustrations 为中文文章规划配图清单，经本 Space 的画图模型逐张画出小黑手绘配图，并按你的要求重画或修改单张。 }
+# Plans and pictures are made by the agent and the Space's picture model.
 offline:
-  features: [Everything]
-  online: []
-# The app's own process: ai-space gives it PORT and starts it when someone opens it.
+  features:
+    - "Browse and download the pictures already drawn, restore earlier versions"
+  online:
+    - "Planning and drawing pictures (the Space's agent runtime and its picture model)"
+# On demand with a long idle interval, as editable-ppt: an agent turn holds the app's lease while it
+# runs (the Space's agent route), so a run of many minutes keeps going after the tab closes; 30 idle
+# minutes cover the person reading the plan before "Draw these". The server attaches again to
+# running turns when it starts.
 launch:
   kind: process
   runtime: bun
   entry: server.ts
   mode: on-demand
-  idleTimeoutMs: 300000
+  idleTimeoutMs: 1800000
   health: /healthz
-# Add sections from docs/app-spec.md as the app needs them: agents, widgets, tasks, storage, ...
+# One agent. Its cwd is the package (scripts/ and the skill are there); it writes by absolute path
+# into the item directory the server names in every message, under SPACE_APP_DATA_DIR/items/<id>/.
+# The server sends permissionMode bypassPermissions so Codex can write outside cwd; on Claude Code
+# the tool list below applies.
+agents:
+  - name: illustrator
+    title: Illustrator
+    description: Plans where a Chinese article needs pictures with ian-xiaohei-illustrations, draws each hand-drawn 小黑 picture through this Space's picture model, and redraws or changes single pictures on request.
+    avatar: agents/illustrator.svg
+    prompt: agents/illustrator.md
+    cwd: .
+    tools: [Read, Write, Edit, Glob, Grep, Bash(bun *), Bash(ls *), Bash(mkdir *), Bash(cp *)]
+    skills:
+      - ./skills/ian-xiaohei-illustrations
+skills:
+  - path: skills/ian-xiaohei-illustrations

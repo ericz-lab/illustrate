@@ -26,7 +26,7 @@
     <script>(function(){var s=document.createElement("script");s.src="/_space/feedback.js";s.defer=true;document.head.appendChild(s)})()</script>
   </head>
   <body>
-    <!-- Full-bleed: the bar and main fill the window; nothing frames the app. -->
+    <!-- Full-bleed: the bar and the three regions fill the window; nothing frames the app. -->
     <header class="bar">
       <img class="logo" src="../icon.svg" alt="" />
       <h1 data-i18n="title"></h1>
@@ -38,9 +38,114 @@
         <button type="button" class="theme" id="theme"></button>
       </div>
     </header>
-    <main>
-      <p id="message" data-i18n="loading"></p>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button type="button" role="tab" data-pane="list" data-i18n="tab_list"></button>
+      <button type="button" role="tab" data-pane="result" data-i18n="tab_result"></button>
+      <button type="button" role="tab" data-pane="convo" data-i18n="tab_convo"></button>
+    </nav>
+    <main id="main" data-pane="result">
+      <aside class="list" id="list">
+        <div class="list-head"><button type="button" class="btn" id="new" data-i18n="new"></button></div>
+        <ul id="items"></ul>
+        <p class="muted line" id="list-empty" hidden data-i18n="list_empty"></p>
+      </aside>
+      <section class="result" id="result">
+        <div class="toolbar" id="toolbar" hidden>
+          <h2 id="item-title"></h2>
+          <div class="actions" id="actions">
+            <a class="btn" id="download" data-i18n="download_all"></a>
+            <button type="button" class="btn text" id="delete" data-i18n="delete"></button>
+          </div>
+          <div class="actions" id="confirm" hidden>
+            <span class="muted" data-i18n="delete_ask"></span>
+            <button type="button" class="btn" id="delete-yes" data-i18n="delete_yes"></button>
+            <button type="button" class="btn text" id="delete-no" data-i18n="cancel"></button>
+          </div>
+        </div>
+        <div class="subbar" id="subbar" hidden>
+          <div class="views" role="tablist" id="views">
+            <button type="button" role="tab" data-view="article" data-i18n="view_article"></button>
+            <button type="button" role="tab" data-view="gallery" data-i18n="view_gallery"></button>
+          </div>
+          <span class="muted small sub-status" id="sub-status"></span>
+        </div>
+        <div class="stage" id="stage" hidden>
+          <div class="stage-strip" id="stage-strip" role="status" hidden></div>
+          <div class="stage-body" id="stage-body"></div>
+        </div>
+        <form class="new-form" id="form" hidden novalidate>
+          <p class="form-notice muted" id="form-notice" role="status" hidden></p>
+          <h2 data-i18n="form_title"></h2>
+          <div class="field">
+            <label class="field-label" for="f-article" data-i18n="f_article"></label>
+            <textarea name="article" id="f-article" rows="10" required aria-describedby="e-article"></textarea>
+            <div class="file-row">
+              <label class="btn file-pick" id="f-file-pick"><span data-i18n="f_file_pick"></span><input type="file" name="file" id="f-file" accept=".md,.markdown,.txt,text/plain,text/markdown" aria-describedby="e-article" /></label>
+              <span class="muted small" id="f-file-name"></span>
+            </div>
+            <p class="field-error" id="e-article" role="alert" hidden></p>
+          </div>
+          <fieldset class="field">
+            <legend data-i18n="f_count"></legend>
+            <div class="pills">
+              <label><input type="radio" name="count" value="auto" checked /><span data-i18n="count_auto"></span></label>
+              <label><input type="radio" name="count" value="1-3" /><span>1–3</span></label>
+              <label><input type="radio" name="count" value="4-6" /><span>4–6</span></label>
+              <label><input type="radio" name="count" value="7-9" /><span>7–9</span></label>
+            </div>
+            <small class="muted" data-i18n="count_note"></small>
+          </fieldset>
+          <fieldset class="field">
+            <legend data-i18n="f_mode"></legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="mode" value="confirm" checked /><span class="txt"><b data-i18n="mode_confirm"></b><small data-i18n="mode_confirm_note"></small></span></label>
+              <label class="choice"><input type="radio" name="mode" value="direct" /><span class="txt"><b data-i18n="mode_direct"></b><small data-i18n="mode_direct_note"></small></span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label class="field-label" for="f-model" data-i18n="model"></label>
+            <select name="model" id="f-model" class="select" aria-describedby="e-model"></select>
+            <p class="field-error" id="e-model" role="alert" hidden></p>
+          </div>
+          <div class="form-actions">
+            <p class="field-error" id="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn primary" id="f-submit"></button>
+          </div>
+        </form>
+      </section>
+      <section class="convo" id="convo">
+        <div class="messages" id="messages"></div>
+        <form class="composer" id="composer">
+          <textarea id="c-text" rows="3"></textarea>
+          <div class="composer-actions">
+            <p class="small c-error" id="c-error" role="alert" hidden></p>
+            <p class="muted small" id="c-hint" hidden></p>
+            <select id="c-model" class="select small"></select>
+            <button type="button" class="btn" id="c-stop" hidden data-i18n="stop"></button>
+            <button type="submit" class="btn primary" id="c-send" data-i18n="send"></button>
+          </div>
+          <p class="muted small c-note" id="c-model-note" hidden></p>
+        </form>
+      </section>
     </main>
+    <!-- One picture, large: a plain overlay; Esc or the close button closes it. -->
+    <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="v-title" hidden>
+      <div class="viewer-head">
+        <h2 id="v-title"></h2>
+        <button type="button" class="btn text" id="v-close" data-i18n="close"></button>
+      </div>
+      <div class="viewer-img" id="v-img"></div>
+      <div class="viewer-foot">
+        <p class="muted small" id="v-meta"></p>
+        <p class="small v-error" id="v-error" role="alert" hidden></p>
+        <div class="viewer-actions">
+          <a class="btn" id="v-download" data-i18n="download"></a>
+          <button type="button" class="btn" id="v-redraw" data-i18n="redraw"></button>
+          <button type="button" class="btn" id="v-change" data-i18n="change"></button>
+        </div>
+        <div class="versions" id="v-versions"></div>
+      </div>
+    </div>
     <script type="module" src="./app.ts"></script>
   </body>
 </html>
